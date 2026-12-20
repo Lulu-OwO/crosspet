@@ -17,6 +17,7 @@ extension App {
         ("zcode", "ZCode（智谱）", "按会话的模型换角色"),
         ("hermes", "Hermes Agent", "按当前模型换角色；新开的会话生效"),
         ("cursor", "Cursor", "按当前模型换角色；认不出的模型由当前角色来演"),
+        ("openclaw", "OpenClaw", "工作状态 · 需另行启用 OpenClaw 端的 CrossPet 插件"),
         ("ccgui", "CC GUI", "一次接入所有 CLI；按当前模型换角色；完全退出再打开 CC GUI 生效"),
         ("qwen", "Qwen Code（阿里）", "按当前模型换角色；新开的会话生效"),
         ("qoder", "Qoder（阿里）", "桌面版和命令行都有效；按当前模型换角色，认不出的模型由千问来演；新开的对话生效"),
@@ -69,7 +70,7 @@ extension App {
     // 钩子 / 插件每收到一条事件就在状态目录写 seen-<名字>（时间戳）。状态目录 /tmp 重启会清空，所以桌宠把读到的最新时间存进设置。
     // 设置里据此标出「接上了但从没收到过消息」，反馈里也带着
     static let seenKeys = ["claude-hooks": "claude", "claude-mod": "claude-mod", "codex": "gpt", "deepseek": "deepseek", "gemini": "gemini",
-                           "antigravity": "antigravity", "workbuddy": "workbuddy", "zcode": "zcode", "hermes": "hermes", "qwen": "qwen", "qoder": "qoder", "kimi": "kimi", "cursor": "cursor", "grok": "grok", "opencode": "opencode", "trae": "trae", "ccgui": "ccgui", "minimax": "minimax"]
+                           "antigravity": "antigravity", "workbuddy": "workbuddy", "zcode": "zcode", "hermes": "hermes", "qwen": "qwen", "qoder": "qoder", "kimi": "kimi", "cursor": "cursor", "grok": "grok", "opencode": "opencode", "trae": "trae", "ccgui": "ccgui", "openclaw": "openclaw", "minimax": "minimax"]
     var lastSeen: [String: Double] {
         get { (defaults.dictionary(forKey: "seen") as? [String: Double]) ?? [:] }
         set { defaults.set(newValue, forKey: "seen") }

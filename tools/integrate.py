@@ -1438,6 +1438,31 @@ def ccgui(install: bool) -> None:
         ccgui_atomic(registry, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
+# OpenClaw: opt in on this side only. Never change the Gateway configuration.
+OPENCLAW_FLAG = SUPPORT / "openclaw-presence-v1.enabled"
+
+
+def has_openclaw():
+    try:
+        return not OPENCLAW_FLAG.is_symlink() and OPENCLAW_FLAG.read_bytes() == b"crosspet-openclaw-v1"
+    except OSError:
+        return False
+
+
+def openclaw(install):
+    if OPENCLAW_FLAG.is_symlink() or (OPENCLAW_FLAG.exists() and not has_openclaw()):
+        raise ValueError("OpenClaw 接入文件无法识别，已保留原文件")
+    if install:
+        SUPPORT.mkdir(parents=True, exist_ok=True)
+        if not has_openclaw():
+            with OPENCLAW_FLAG.open("xb") as f:
+                f.write(b"crosspet-openclaw-v1")
+        print("已启用桌宠端；还需在 OpenClaw 端启用 CrossPet 插件")
+    elif has_openclaw():
+        backup(OPENCLAW_FLAG)
+        OPENCLAW_FLAG.unlink()
+
+
 TARGETS = {"claude-hooks": claude_hooks, 
            "claude-mod": claude_mod, 
            "codex": codex, 
@@ -1455,6 +1480,7 @@ TARGETS = {"claude-hooks": claude_hooks,
            "opencode": opencode, 
            "trae": trae, 
            "ccgui": ccgui,
+           "openclaw": openclaw,
            "minimax": minimax}
 
 
@@ -1487,6 +1513,7 @@ def installed() -> list:
     if has_opencode(): result.append("opencode")
     if has_trae(): result.append("trae")
     if has_ccgui(): result.append("ccgui")
+    if has_openclaw(): result.append("openclaw")
     if has_minimax() and found(MINIMAX_HOME, "", ("hooks.json",), quiet=True): result.append("minimax")
     return result
 
@@ -1537,6 +1564,7 @@ SEEN_KEY = {"claude-hooks": "claude",
             "opencode": "opencode", 
             "trae": "trae", 
             "ccgui": "ccgui",
+            "openclaw": "openclaw",
             "minimax": "minimax"}
 
 
@@ -1818,6 +1846,7 @@ def diagnose() -> str:
 
 
 def status() -> None:
+    print("OpenClaw            :", "桌宠端已启用" if has_openclaw() else "未接入")
     print("Claude Code 标准钩子:", "已接入" if has_hooks(CLAUDE_SETTINGS) else "未接入")
     print("Claude Code mod     :", "已接入" if claude_mod_ok() else "被别的工具改掉了（桌宠开着时会自动接回去）" if CLAUDE_MOD_DIR.exists() else "未接入")
     print("Codex               :", "已接入" if has_hooks(CODEX_HOOKS) else "未接入")
